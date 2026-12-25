@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+[[ $# == 1 && $1 =~ ^[a-z0-9][a-z0-9-]{0,47}$ ]] || fail 'Usage: bash scripts/start-task task-name'
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+[[ $(git symbolic-ref --quiet --short HEAD) == main ]] || fail 'Run from main'
+base=$(git rev-parse --verify --quiet 'HEAD^{commit}') || fail 'No approved base commit on main'
+[[ -z $(git status --porcelain --untracked-files=all) ]] || fail 'Review local changes on main first'
+branch="task/$1"
+parent="$(dirname "$root")/starfleet-worktrees"
+dest="$parent/$1"
+[[ ! -L "$parent" && ! -e "$dest" && ! -L "$dest" ]] || fail 'Existing path or symlink'
+if git show-ref --verify --quiet "refs/heads/$branch"; then fail 'Branch already exists'; fi
+printf 'Base %s\nBranch %s\nWorktree %s\n' "$base" "$branch" "$dest"
+git worktree add -b "$branch" "$dest" "$base"
+git -C "$dest" status --short --branch

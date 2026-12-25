@@ -1,0 +1,8 @@
+case	left	right	version	features
+same	1:probe	1:probe	1	probe
+older	1:probe;2:probe,files	1:probe	1	probe
+subset	2:probe,files	2:probe,media	2	probe
+incompatible	1:probe	2:probe	0	-
+highest	1:probe;2:files,probe	2:probe,files;1:probe	2	files,probe
+empty	1:files	1:media	1	-
+per_version	1:probe,files;2:probe	1:probe;2:files	2	-

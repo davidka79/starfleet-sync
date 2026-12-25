@@ -1,0 +1,34 @@
+name: Задача разработки
+description: Ограниченная задача с проверяемым результатом
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Цель и ожидаемый результат
+      description: Опишите наблюдаемое поведение и критерии приёмки.
+    validations:
+      required: true
+  - type: input
+    id: base
+    attributes:
+      label: Исходный SHA
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Разрешённые файлы и исключения
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Проверки, сценарии отказа и откат
+    validations:
+      required: true
+  - type: input
+    id: review
+    attributes:
+      label: Исполнитель и независимый рецензент
+    validations:
+      required: true

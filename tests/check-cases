@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+cd "$(dirname "$0")/.."
+awk -F '\t' '
+function fail(why) { print "FAIL row " NR ": " why; bad=1; exit 1 }
+function parse(spec, versions,    a,b,i,n,v,k) {
+  for (k in versions) delete versions[k]
+  n=split(spec,a,";")
+  if (!n) fail("missing versions")
+  for(i=1;i<=n;i++) {
+    if(a[i] !~ /^[1-9][0-9]*:[a-z]+(,[a-z]+)*$/) fail("invalid offer")
+    split(a[i],b,":"); v=b[1]
+    if(v in versions) fail("duplicate version")
+    versions[v]=b[2]
+  }
+}
+NR==1 {
+  if ($0!="case\tleft\tright\tversion\tfeatures") fail("header")
+  next
+}
+{
+  if(NF!=5 || $1!~/^[a-z_]+$/ || names[$1]++) fail("invalid case")
+  parse($2,left); parse($3,right)
+  best=0
+  for(v in left) if((v in right) && v+0>best) best=v+0
+  if($4 !~ /^(0|[1-9][0-9]*)$/ || $4+0!=best) fail("negotiated version")
+  for(f in overlap) delete overlap[f]
+  count=0
+  if(best) {
+    n=split(left[best],feat,",")
+    for(i=1;i<=n;i++) {
+      f=feat[i]
+      if(index("," right[best] ",", "," f ",") && !(f in overlap)) { overlap[f]=1; count++ }
+    }
+  }
+  if(count==0 && $5!="-") fail("expected empty set")
+  if(count) {
+    if(split($5,want,",")!=count) fail("feature count")
+    for(i=1;i<=count;i++) {
+      if(!(want[i] in overlap)) fail("feature mismatch")
+      delete overlap[want[i]]
+    }
+  }
+}
+END {
+  if(bad) exit 1
+  split("same older subset incompatible highest empty per_version",required," ")
+  for(j in required) if(!(required[j] in names)) fail("missing case " required[j])
+  print "OK: " NR-1 " negotiation examples"
+}' tests/negotiation.tsv

@@ -1,0 +1,41 @@
+# macOS and IDEs
+.DS_Store
+.idea/
+.vscode/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+.swiftpm/xcode/
+
+# Gradle and Android
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# Local outputs and signing material
+out/
+dist/
+*.dmg
+*.pkg
+*.xcarchive/
+*.p12
+*.p8
+*.pem
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+*.log
+*.patch
+*.diff
+
+# Private notes stay outside the repository
+FULL_CONTEXT*.md
+Starfleet-Sync-*.md

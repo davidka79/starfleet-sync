@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C GIT_OPTIONAL_LOCKS=0
+cd "$(dirname "$0")/.."
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+[[ "$(git rev-parse --show-toplevel)" == "$(pwd -P)" ]] || fail 'Run in the project repository'
+for file in README.md AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE .gitignore \
+  macos/README.md android/README.md protocol/README.md tests/README.md \
+  docs/first-milestone.md docs/release.md .github/pull_request_template.md \
+  .github/ISSUE_TEMPLATE/task.yml .github/workflows/verify.yml \
+  scripts/check scripts/start-task scripts/review tests/check-cases tests/negotiation.tsv; do
+  [[ -s "$file" && ! -L "$file" ]] || fail "Missing, empty or linked: $file"
+done
+for script in scripts/check scripts/start-task scripts/review tests/check-cases; do
+  bash -n "$script"
+done
+grep -Fxq '@AGENTS.md' CLAUDE.md || fail 'Claude instructions missing'
+grep -Fxq 'MIT License' LICENSE || fail 'Expected MIT license'
+git diff --no-ext-diff --no-textconv --check
+git diff --cached --no-ext-diff --no-textconv --check
+git ls-files --cached --others --exclude-standard -z | while IFS= read -r -d '' path; do
+  case "$path" in
+    *FULL_CONTEXT*|*Starfleet-Sync-*.md|*.jks|*.p8|*.key|*.p12|*.pem|*.keystore|*.mobileprovision|*.provisionprofile|*.log|*.patch|*.diff|.env|.env.*|*/.env|*/.env.*|local.properties|*/local.properties)
+      fail 'Private or generated file detected. Review local filenames before sharing.' ;;
+  esac
+done
+bash tests/check-cases
+echo 'OK: repository checks (no application builds)'
